@@ -124,3 +124,45 @@ Thumbs.db
 # Project specific
 examples/*.pdf
 *.pdf
+
+# Security - Sensitive files (NEVER commit these!)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+secrets.json
+secrets.yaml
+secrets.yml
+secrets.toml
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.private
+config.local.py
+settings.local.py
+local_config.py
+
+# Temporary files that might contain sensitive data
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+
+# Database files with real data
+*.db
+*.sqlite
+*.sqlite3
+
+# Log files that might contain sensitive info
+*.log
+logs/
+log/

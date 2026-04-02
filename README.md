@@ -4,17 +4,30 @@
 [![Python version](https://img.shields.io/pypi/pyversions/markdown-pdf-converter.svg)](https://pypi.org/project/markdown-pdf-converter/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Python library to convert Markdown files to PDF with **Chinese support** and **intelligent code wrapping**.
+A Python library to convert Markdown files to PDF using the open-source Node.js library [markdown-pdf](https://github.com/alanshaw/markdown-pdf).
 
 ## ✨ Features
 
 - 📝 **Markdown to PDF**: Convert Markdown files to beautifully formatted PDF documents
-- 🇨🇳 **Chinese Support**: Automatic Chinese font detection and rendering
-- 💻 **Code Block Handling**: Smart formatting for code blocks with proper line wrapping
-- 🎨 **Customizable Styles**: Multiple style presets (default, compact, large print)
-- 🔧 **Flexible Configuration**: Customize fonts, margins, font sizes, and colors
+- 🇨🇳 **Chinese Support**: Full support for Chinese characters via HTML5 rendering
+- 💻 **Code Highlighting**: Automatic syntax highlighting for code blocks
+- 🎨 **Customizable Styles**: Support for custom CSS and HTML templates
+- 🔧 **Flexible Configuration**: Paper size, orientation, margins, and more
 - 🚀 **Command Line Interface**: Easy-to-use CLI for quick conversions
-- 📦 **Pure Python**: No external dependencies except reportlab
+- 📦 **Pure Python Wrapper**: No Python dependencies, uses Node.js backend
+
+## 📋 Prerequisites
+
+Before using this library, you need to install:
+
+1. **Node.js** (v12 or higher)
+   - Download from: https://nodejs.org/
+   - Verify: `node --version`
+
+2. **markdown-pdf** (Node.js package)
+   ```bash
+   npm install -g markdown-pdf
+   ```
 
 ## 📦 Installation
 
@@ -44,11 +57,11 @@ md2pdf input.md -o output.pdf
 # Use compact style for dense content
 md2pdf input.md --style compact
 
-# Use custom font
-md2pdf input.md --font /path/to/chinese/font.ttf
+# Custom paper format and orientation
+md2pdf input.md --format A3 --orientation landscape
 
-# Customize font sizes and margins
-md2pdf input.md --title-size 18 --body-size 10 --margin 2.5
+# Set custom border
+md2pdf input.md --border 1cm
 ```
 
 ### Python API Usage
@@ -61,19 +74,16 @@ from markdown_pdf_converter.styles import PDFStyles
 converter = MarkdownToPDFConverter()
 converter.convert("input.md", "output.pdf")
 
-# With custom font
-converter = MarkdownToPDFConverter(font_path="/path/to/font.ttf")
-converter.convert("input.md", "output.pdf")
-
-# With custom styles
-styles = PDFStyles(
-    title_font_size=20,
-    body_font_size=11,
-    right_margin=2.5,
-    left_margin=2.5
-)
+# With custom options
 converter = MarkdownToPDFConverter()
-converter.convert("input.md", "output.pdf", **styles.to_dict())
+converter.convert(
+    "input.md",
+    "output.pdf",
+    paper_format="A4",
+    paper_orientation="portrait",
+    paper_border="2cm",
+    render_delay=1000
+)
 
 # Use preset styles
 converter = MarkdownToPDFConverter()
@@ -82,14 +92,19 @@ converter.convert("input.md", "output.pdf", **PDFStyles.compact().to_dict())
 
 ## 📖 Supported Markdown Features
 
-- ✅ Headers (H1, H2, H3)
+All features supported by [markdown-pdf](https://github.com/alanshaw/markdown-pdf):
+
+- ✅ Headers (H1, H2, H3, etc.)
 - ✅ Bold and italic text
 - ✅ Lists (ordered and unordered)
-- ✅ Code blocks and inline code
+- ✅ Code blocks with syntax highlighting
+- ✅ Inline code
 - ✅ Blockquotes
 - ✅ Links
+- ✅ Images
+- ✅ Tables
 - ✅ Horizontal rules
-- ✅ Tables (simplified)
+- ✅ HTML content
 
 ## 🎨 Style Presets
 
@@ -119,36 +134,27 @@ styles = PDFStyles.large_print()
 
 ## 🔧 Configuration Options
 
-### PDFStyles Parameters
-
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `page_size` | str | "A4" | Page size (A4, Letter, Legal) |
-| `right_margin` | float | 2.0 | Right margin in cm |
-| `left_margin` | float | 2.0 | Left margin in cm |
-| `top_margin` | float | 2.0 | Top margin in cm |
-| `bottom_margin` | float | 2.0 | Bottom margin in cm |
-| `title_font_size` | int | 16 | H1 font size |
-| `heading_font_size` | int | 13 | H2 font size |
-| `subheading_font_size` | int | 11 | H3 font size |
-| `body_font_size` | int | 9 | Body text font size |
-| `code_font_size` | int | 8 | Code block font size |
+| `paper_format` | str | "A4" | Paper size: A3, A4, A5, Legal, Letter, Tabloid |
+| `paper_orientation` | str | "portrait" | Orientation: portrait, landscape |
+| `paper_border` | str | "2cm" | Page border (e.g., '2cm', '1in', '20mm') |
+| `render_delay` | int | 1000 | Delay in ms before rendering |
+| `load_timeout` | int | 10000 | Timeout in ms for page loading |
 
-## 🌐 Chinese Font Support
+## 🌐 How It Works
 
-The library automatically detects and uses Chinese fonts from common system locations:
+This library is a Python wrapper around the Node.js library `markdown-pdf`:
 
-- **macOS**: PingFang, STHeiti, Hiragino Sans GB
-- **Linux**: WQY Zenhei, WQY Microhei, Noto Sans CJK
-- **Windows**: SimSun, Microsoft YaHei (add your font path manually)
-
-### Custom Font
-
-If automatic detection fails, specify a font path:
-
-```python
-converter = MarkdownToPDFConverter(font_path="/path/to/your/font.ttf")
 ```
+Markdown → Node.js markdown-pdf → HTML5 → PhantomJS → PDF
+```
+
+The Node.js library:
+1. Parses Markdown using Remarkable
+2. Converts to HTML with HTML5 Boilerplate styling
+3. Renders using PhantomJS
+4. Outputs high-quality PDF
 
 ## 🧪 Testing
 
@@ -171,6 +177,7 @@ markdown-pdf-converter/
 ├── markdown_pdf_converter/     # Main package
 │   ├── __init__.py
 │   ├── converter.py           # Core conversion logic
+│   ├── nodejs_backend.py      # Node.js wrapper
 │   ├── styles.py              # Style configuration
 │   └── cli.py                 # Command line interface
 ├── tests/                      # Test files
@@ -192,14 +199,15 @@ markdown-pdf-converter/
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🙏 Acknowledgments
+
+- Built on top of [markdown-pdf](https://github.com/alanshaw/markdown-pdf) by Alan Shaw
+- Uses [PhantomJS](http://phantomjs.org/) for PDF generation
+- Styled with [HTML5 Boilerplate](https://html5boilerplate.com/)
+
 ## 🐛 Issues
 
 If you encounter any issues or have suggestions, please [open an issue](https://github.com/yourusername/markdown-pdf-converter/issues).
-
-## 🙏 Acknowledgments
-
-- Built with [ReportLab](https://www.reportlab.com/) - PDF generation library
-- Inspired by the need for simple Markdown to PDF conversion with Chinese support
 
 ---
 
